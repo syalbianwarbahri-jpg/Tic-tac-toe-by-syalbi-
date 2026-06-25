@@ -1,0 +1,301 @@
+<!DOCTYPE html<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe 2 Pemain</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(-45deg,#0f172a,#1e293b,#0f172a,#312e81);
+    background-size:400% 400%;
+    animation:bgMove 10s ease infinite;
+    overflow:hidden;
+}
+
+@keyframes bgMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container{
+    text-align:center;
+    color:white;
+}
+
+h1{
+    margin-bottom:15px;
+    font-size:3rem;
+    text-shadow:0 0 15px cyan;
+    animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+    from{
+        text-shadow:0 0 10px cyan;
+    }
+    to{
+        text-shadow:0 0 30px cyan,0 0 60px blue;
+    }
+}
+
+.status{
+    margin-bottom:20px;
+    font-size:1.3rem;
+    font-weight:bold;
+}
+
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,120px);
+    gap:12px;
+}
+
+.cell{
+    width:120px;
+    height:120px;
+    background:rgba(255,255,255,0.08);
+    border:2px solid rgba(255,255,255,0.2);
+    backdrop-filter:blur(10px);
+    border-radius:20px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:4rem;
+    cursor:pointer;
+    transition:.3s;
+    box-shadow:0 0 15px rgba(0,255,255,.2);
+}
+
+.cell:hover{
+    transform:scale(1.08);
+    box-shadow:0 0 25px cyan;
+}
+
+.cell.x{
+    color:#00ffff;
+    animation:pop .3s;
+}
+
+.cell.o{
+    color:#ff4d94;
+    animation:pop .3s;
+}
+
+@keyframes pop{
+    from{
+        transform:scale(0);
+    }
+    to{
+        transform:scale(1);
+    }
+}
+
+.winner{
+    background:linear-gradient(135deg,#00ffff,#00ff88);
+    color:#000 !important;
+    animation:winnerFlash .8s infinite alternate;
+}
+
+@keyframes winnerFlash{
+    from{
+        transform:scale(1);
+    }
+    to{
+        transform:scale(1.1);
+    }
+}
+
+button{
+    margin-top:25px;
+    padding:12px 28px;
+    border:none;
+    border-radius:30px;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+    background:linear-gradient(135deg,#00ffff,#4f46e5);
+    color:white;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 0 20px cyan;
+}
+
+.confetti{
+    position:fixed;
+    width:10px;
+    height:10px;
+    top:-20px;
+    animation:fall 3s linear forwards;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(110vh) rotate(720deg);
+    }
+}
+
+@media(max-width:500px){
+    .board{
+        grid-template-columns:repeat(3,90px);
+    }
+
+    .cell{
+        width:90px;
+        height:90px;
+        font-size:3rem;
+    }
+
+    h1{
+        font-size:2rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎮 Tic Tac Toe</h1>
+
+    <div class="status">
+        Giliran Pemain X
+    </div>
+
+    <div class="board">
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+    </div>
+
+    <button onclick="resetGame()">🔄 Main Lagi</button>
+</div>
+
+<script>
+const cells = document.querySelectorAll(".cell");
+const statusText = document.querySelector(".status");
+
+let currentPlayer = "X";
+let gameActive = true;
+
+const winPatterns = [
+[0,1,2],
+[3,4,5],
+[6,7,8],
+[0,3,6],
+[1,4,7],
+[2,5,8],
+[0,4,8],
+[2,4,6]
+];
+
+cells.forEach((cell,index)=>{
+    cell.addEventListener("click",()=>handleClick(cell,index));
+});
+
+function handleClick(cell,index){
+
+    if(cell.textContent !== "" || !gameActive) return;
+
+    cell.textContent = currentPlayer;
+    cell.classList.add(currentPlayer.toLowerCase());
+
+    checkWinner();
+
+    if(gameActive){
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.textContent = "Giliran Pemain " + currentPlayer;
+    }
+}
+
+function checkWinner(){
+
+    for(let pattern of winPatterns){
+
+        let a = cells[pattern[0]].textContent;
+        let b = cells[pattern[1]].textContent;
+        let c = cells[pattern[2]].textContent;
+
+        if(a && a === b && b === c){
+
+            pattern.forEach(i=>{
+                cells[i].classList.add("winner");
+            });
+
+            statusText.innerHTML =
+            "🏆 Pemain " + a + " Menang!";
+
+            gameActive = false;
+            createConfetti();
+            return;
+        }
+    }
+
+    let draw = [...cells].every(cell => cell.textContent !== "");
+
+    if(draw){
+        statusText.innerHTML = "🤝 Seri!";
+        gameActive = false;
+    }
+}
+
+function resetGame(){
+
+    currentPlayer = "X";
+    gameActive = true;
+
+    statusText.textContent = "Giliran Pemain X";
+
+    cells.forEach(cell=>{
+        cell.textContent = "";
+        cell.className = "cell";
+    });
+}
+
+function createConfetti(){
+
+    for(let i=0;i<80;i++){
+
+        const confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+
+        confetti.style.left = Math.random()*100 + "vw";
+
+        confetti.style.background =
+        `hsl(${Math.random()*360},100%,50%)`;
+
+        confetti.style.animationDuration =
+        (Math.random()*2+2)+"s";
+
+        document.body.appendChild(confetti);
+
+        setTimeout(()=>{
+            confetti.remove();
+        },4000);
+    }
+}
+</script>
+
+</body>
+</html>
+
